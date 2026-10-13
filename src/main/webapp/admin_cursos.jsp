@@ -1,9 +1,8 @@
 <%-- 
     Document   : admin_cursos
-    Created on : 25 set. 2026, 11:47:43 p. m.
+    Created on : 25 set. 2026, 11:47:43 p. m.
     Author     : Usuario
 --%>
-
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@page import="com.conectaegresados.model.Usuario"%>
 <%@page import="java.sql.*"%>
@@ -14,124 +13,169 @@
         response.sendRedirect("dashboard.jsp");
         return;
     }
+    
+    // Recuperar mensajes de sesión (como lo hace tu Servlet)
+    String mensaje = (String) session.getAttribute("mensaje");
+    String mensajeError = (String) session.getAttribute("mensaje_error");
+    // Limpiar para que no se quede al refrescar
+    if (mensaje != null) session.removeAttribute("mensaje");
+    if (mensajeError != null) session.removeAttribute("mensaje_error");
 %>
 <!DOCTYPE html>
 <html>
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gestionar Cursos - ConectaEgresados</title>
     <link rel="stylesheet" href="css/style.css">
+    
     <style>
-        .container { max-width: 1100px; margin: 30px auto; padding: 20px; }
-        .menu { background: #1a202c; padding: 15px; margin-bottom: 20px; }
-        .menu a { color: white; text-decoration: none; margin-right: 18px; }
-        .btn-nuevo { background: #48bb78; color: white; padding: 10px 20px; border: none; border-radius: 8px; text-decoration: none; display: inline-block; margin-bottom: 20px; }
-        table { width: 100%; border-collapse: collapse; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-        th, td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #e2e8f0; }
-        th { background: #48bb78; color: white; }
-        .btn-accion { padding: 5px 10px; border: none; border-radius: 4px; text-decoration: none; font-size: 12px; margin-right: 5px; }
-        .btn-editar { background: #667eea; color: white; }
-        .btn-eliminar { background: #f56565; color: white; }
-        .btn-volver { display: inline-block; margin-bottom: 20px; color: #718096; text-decoration: none; }
-        .modal-form { background: white; padding: 25px; border-radius: 12px; margin-bottom: 25px; box-shadow: 0 2px 15px rgba(0,0,0,0.1); }
-        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
-        .btn-guardar { background: #48bb78; color: white; padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer; }
+        .curso-form-card { margin-bottom: 30px; }
+        .curso-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        @media (max-width: 768px) {
+            .curso-form-row { grid-template-columns: 1fr; }
+        }
+        .curso-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        .curso-table th, .curso-table td { padding: 12px 15px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.08); }
+        .curso-table th { background: rgba(16,185,129,0.2); color: #6ee7b7; font-weight: 600; }
+        .curso-table tr:hover { background: rgba(255,255,255,0.02); }
+        .curso-table td { color: #e2e8f0; }
+        .btn-guardar { background: #10b981; color: #052e26; padding: 10px 24px; border-radius: 999px; font-weight: 600; border: none; cursor: pointer; transition: all 0.2s; }
+        .btn-guardar:hover { background: #d1fae5; transform: translateY(-1px); }
+        .btn-eliminar { background: rgba(239,68,68,0.15); color: #fca5a5; padding: 6px 14px; border-radius: 999px; font-size: 13px; text-decoration: none; border: none; cursor: pointer; transition: all 0.2s; }
+        .btn-eliminar:hover { background: rgba(239,68,68,0.25); color: #fecaca; }
+        .btn-volver { color: #94a3b8; text-decoration: none; display: inline-block; margin-bottom: 20px; }
+        .btn-volver:hover { color: #6ee7b7; }
+        .estado-activo { color: #6ee7b7; font-weight: 600; }
+        .estado-inactivo { color: #fca5a5; font-weight: 600; }
+        .form-input { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); color: #fff; border-radius: 8px; padding: 10px 14px; width: 100%; box-sizing: border-box; }
+        .form-input:focus { outline: none; border-color: #10b981; }
+        .form-label { color: #cbd5e1; font-size: 14px; margin-bottom: 6px; display: block; }
+        .alert { padding:14px 18px; border-radius:8px; margin-bottom:25px; }
+        .alert.success { background:rgba(16,185,129,0.15); color:#6ee7b7; border:1px solid rgba(52,211,153,0.3); }
+        .alert.error { background:rgba(239,68,68,0.15); color:#fca5a5; border:1px solid rgba(248,113,113,0.3); }
     </style>
 </head>
-<body style="background:#f7fafc;">
+<body class="body">
     <jsp:include page="sidebar.jsp" />
     
-    <div class="container">
+    <div class="content" style="max-width: 1100px; width: 95%;">
         <a href="dashboard.jsp" class="btn-volver">← Volver al Inicio</a>
-        <h1 style="color:#2d3748; margin-bottom:20px;">📚 Gestionar Cursos</h1>
         
-        <% if (request.getAttribute("mensaje") != null) { %>
-            <div style="padding:12px; background:#d1fae5; color:#065f46; border-radius:8px; margin-bottom:20px;">
-                <%= request.getAttribute("mensaje") %>
-            </div>
+        <div class="dir-greeting">📚 Administración</div>
+        <h1 class="dir-titulo">Gestionar Cursos</h1>
+        <p style="color:#cbd5e1; margin-bottom:25px; font-size:15px;">Crea y administra los cursos de capacitación</p>
+        
+        <% if (mensaje != null) { %>
+            <div class="alert success"><%= mensaje %></div>
+        <% } %>
+        <% if (mensajeError != null) { %>
+            <div class="alert error"><%= mensajeError %></div>
         <% } %>
         
         <!-- Formulario Crear Curso -->
-        <div class="modal-form">
-            <h3 style="margin-bottom:15px;">➕ Crear Nuevo Curso</h3>
+        <div class="card curso-form-card">
+            <h3 style="color:#34d399; margin-bottom:20px; font-size:18px; font-weight:700;">➕ Crear Nuevo Curso</h3>
             <form action="gestionar_curso" method="POST">
                 <input type="hidden" name="accion" value="crear">
-                <div class="form-row">
+                
+                <div class="curso-form-row">
                     <div class="form-group">
-                        <label>Título:</label>
-                        <input type="text" name="titulo" required style="width:100%; padding:8px; border:1px solid #ddd; border-radius:4px;">
+                        <label class="form-label">Título:</label>
+                        <input type="text" name="titulo" required class="form-input" placeholder="Nombre del curso">
                     </div>
                     <div class="form-group">
-                        <label>Instructor:</label>
-                        <input type="text" name="instructor" style="width:100%; padding:8px; border:1px solid #ddd; border-radius:4px;">
-                    </div>
-                </div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Duración (horas):</label>
-                        <input type="number" name="duracion" required style="width:100%; padding:8px; border:1px solid #ddd; border-radius:4px;">
-                    </div>
-                    <div class="form-group">
-                        <label>Cupo máximo:</label>
-                        <input type="number" name="cupo" value="50" style="width:100%; padding:8px; border:1px solid #ddd; border-radius:4px;">
+                        <label class="form-label">Instructor:</label>
+                        <input type="text" name="instructor" class="form-input" placeholder="Nombre del instructor">
                     </div>
                 </div>
-                <div class="form-row">
+                
+                <div class="curso-form-row">
                     <div class="form-group">
-                        <label>Fecha de inicio:</label>
-                        <input type="date" name="fecha_inicio" required style="width:100%; padding:8px; border:1px solid #ddd; border-radius:4px;">
+                        <label class="form-label">Duración (horas):</label>
+                        <input type="number" name="duracion" required class="form-input" min="1">
                     </div>
                     <div class="form-group">
-                        <label>Fecha de fin:</label>
-                        <input type="date" name="fecha_fin" required style="width:100%; padding:8px; border:1px solid #ddd; border-radius:4px;">
+                        <label class="form-label">Cupo máximo:</label>
+                        <input type="number" name="cupo" value="50" class="form-input" min="1">
                     </div>
                 </div>
-                <div class="form-group">
-                    <label>Descripción:</label>
-                    <textarea name="descripcion" rows="3" style="width:100%; padding:8px; border:1px solid #ddd; border-radius:4px;"></textarea>
+                
+                <div class="curso-form-row">
+                    <div class="form-group">
+                        <label class="form-label">Fecha de inicio:</label>
+                        <input type="date" name="fecha_inicio" required class="form-input">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Fecha de fin:</label>
+                        <input type="date" name="fecha_fin" required class="form-input">
+                    </div>
                 </div>
-                <button type="submit" class="btn-guardar">💾 Crear Curso</button>
+                
+                <div class="form-group" style="margin-top:10px;">
+                    <label class="form-label">Descripción:</label>
+                    <textarea name="descripcion" rows="3" class="form-input" placeholder="Breve descripción del contenido del curso..."></textarea>
+                </div>
+                
+                <button type="submit" class="btn-guardar" style="margin-top:15px;">💾 Crear Curso</button>
             </form>
         </div>
         
         <!-- Lista de Cursos -->
-        <table>
-            <tr>
-                <th>Título</th>
-                <th>Instructor</th>
-                <th>Fechas</th>
-                <th>Estado</th>
-                <th>Acciones</th>
-            </tr>
-            <%
-                try (Connection conn = DatabaseConnection.getConnection();
-                     Statement stmt = conn.createStatement();
-                     ResultSet rs = stmt.executeQuery("SELECT * FROM curso ORDER BY fecha_inicio DESC")) {
-                    
-                    while (rs.next()) {
-                        int id = rs.getInt("id_curso");
-                        String titulo = rs.getString("titulo");
-                        String instructor = rs.getString("instructor");
-                        String fechaIni = rs.getString("fecha_inicio");
-                        String fechaFin = rs.getString("fecha_fin");
-                        String estado = rs.getString("estado");
-            %>
-            <tr>
-                <td><%= titulo %></td>
-                <td><%= instructor != null ? instructor : "—" %></td>
-                <td><%= fechaIni %> al <%= fechaFin %></td>
-                <td><strong style="color:<%= "activo".equals(estado) ? "#48bb78" : "#f56565" %>;"><%= estado %></strong></td>
-                <td>
-                    <a href="gestionar_curso?accion=eliminar&id=<%= id %>" class="btn-accion btn-eliminar" onclick="return confirm('¿Eliminar este curso?')">Eliminar</a>
-                </td>
-            </tr>
-            <%
+        <div class="card">
+            <h3 style="color:#34d399; margin-bottom:15px; font-size:18px; font-weight:700;">📋 Cursos Registrados</h3>
+            <table class="curso-table">
+                <thead>
+                    <tr>
+                        <th>Título</th>
+                        <th>Instructor</th>
+                        <th>Fechas</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                <%
+                    try (Connection conn = DatabaseConnection.getConnection();
+                         Statement stmt = conn.createStatement();
+                         ResultSet rs = stmt.executeQuery(
+                            "SELECT * FROM curso ORDER BY fecha_inicio DESC LIMIT 20")) {
+                        
+                        boolean hay = false;
+                        while (rs.next()) {
+                            hay = true;
+                            int id = rs.getInt("id_curso");
+                            String titulo = rs.getString("titulo");
+                            String instructor = rs.getString("instructor");
+                            String fechaIni = rs.getString("fecha_inicio");
+                            String fechaFin = rs.getString("fecha_fin");
+                            String estado = rs.getString("estado");
+                %>
+                    <tr>
+                        <td><strong style="color:#fff;"><%= titulo %></strong></td>
+                        <td><%= instructor != null ? instructor : "—" %></td>
+                        <td><%= fechaIni %> al <%= fechaFin %></td>
+                        <td class="<%= "activo".equals(estado) ? "estado-activo" : "estado-inactivo" %>">
+                            <%= estado != null ? estado : "activo" %>
+                        </td>
+                        <td>
+                            <a href="gestionar_curso?accion=eliminar&id=<%= id %>" 
+                               class="btn-eliminar" 
+                               onclick="return confirm('¿Seguro que quieres eliminar este curso?')">Eliminar</a>
+                        </td>
+                    </tr>
+                <%
+                        }
+                        if (!hay) {
+                            out.println("<tr><td colspan='5' style='text-align:center; color:#94a3b8; padding:25px;'>No hay cursos creados aún. ¡Crea el primero arriba! ✨</td></tr>");
+                        }
+                    } catch (Exception e) {
+                        out.println("<tr><td colspan='5' style='color:#fca5a5; text-align:center; padding:20px;'>❌ Error: " + e.getMessage() + "</td></tr>");
                     }
-                } catch (Exception e) {
-                    out.println("<tr><td colspan='5' style='color:red;'>Error: " + e.getMessage() + "</td></tr>");
-                }
-            %>
-        </table>
+                %>
+                </tbody>
+            </table>
+        </div>
     </div>
 </body>
 </html>

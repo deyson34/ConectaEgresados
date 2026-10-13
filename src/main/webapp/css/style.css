@@ -934,3 +934,103 @@ tr:hover td {
         margin-left: 0;
     }
 }
+/* ============================================================
+   DISEÑO RESPONSIVO — Se adapta a TODAS las pantallas
+   ============================================================ */
+
+/* Base: Asegurar que todo se mida bien */
+* {
+    box-sizing: border-box;
+}
+
+/* Contenedor principal adaptable */
+.content {
+    max-width: 1000px;
+    width: 95%;
+    margin: 0 auto;
+    padding: 20px 15px;
+}
+
+/* Tarjetas: Nunca más anchas que la pantalla */
+.card {
+    width: 100%;
+    max-width: 100%;
+    overflow-wrap: break-word;
+}
+
+/* Textos que se adapten */
+.dir-titulo {
+    font-size: clamp(1.8rem, 5vw, 2.8rem);
+    line-height: 1.2;
+}
+
+.dir-greeting {
+    font-size: clamp(1rem, 3vw, 1.2rem);
+}
+
+/* Botones: Se apilan en lugar de romperse */
+.btn, .btn-detalle, .btn-postular, .btn-registrar, .perfil-btn-edit, .edit-btn-guardar, .edit-btn-agregar {
+    white-space: normal;
+    text-align: center;
+    margin-bottom: 8px;
+}
+
+/* Formularios: Campos al 100% en móvil */
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+/* Grids de 2 columnas → pasan a 1 columna en celular */
+@media (max-width: 768px) {
+    [style*="grid-template-columns:1fr 1fr"],
+    [style*="grid-template-columns: 1fr 1fr"] {
+        grid-template-columns: 1fr !important;
+    }
+    
+    [style*="grid-template-columns:2fr 1fr 1fr"],
+    [style*="grid-template-columns: 2fr 1fr 1fr"] {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+/* Pestañas: Se envuelven en lugar de salirse */
+.tabs {
+    flex-wrap: wrap;
+    gap: 5px;
+}
+
+.tab-btn {
+    padding: 10px 12px;
+    font-size: 13px;
+}
+
+/* Sidebar + contenido: En pantallas chicas se ajusta */
+@media (max-width: 768px) {
+    .info-row, .perfil-info-row {
+        flex-direction: column;
+        gap: 4px;
+    }
+    
+    .info-label, .perfil-info-label {
+        width: 100% !important;
+    }
+}
+
+/* Pantallas MUY chicas (menores a 480px) */
+@media (max-width: 480px) {
+    .content {
+        padding: 15px 10px;
+    }
+    
+    .card {
+        padding: 18px 15px;
+    }
+    
+    .badge, .oferta-badge, .perfil-habilidad, .edit-habilidad, .ev-badge {
+        margin-bottom: 8px;
+    }
+}

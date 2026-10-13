@@ -1,9 +1,8 @@
 <%-- 
     Document   : mis_postulaciones
-    Created on : 25 set. 2026, 10:10:16 p. m.
+    Created on : 25 set. 2026, 10:10:16 p. m.
     Author     : Usuario
 --%>
-
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@page import="com.conectaegresados.model.Usuario"%>
 <%@page import="java.sql.*"%>
@@ -22,18 +21,24 @@
     <meta charset="UTF-8">
     <title>Mis Postulaciones - ConectaEgresados</title>
     <link rel="stylesheet" href="css/style.css">
+    
     <style>
-        .container { max-width: 900px; margin: 30px auto; padding: 20px; }
-        .menu { background: #2d3748; padding: 15px; margin-bottom: 20px; }
-        .menu a { color: white; text-decoration: none; margin-right: 20px; }
-        .postulacion-card { background: white; padding: 20px; border-radius: 12px; margin-bottom: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); border-left: 4px solid #ed8936; }
+        .post-card { border-left: 4px solid #f59e0b; }
+        .post-titulo { color: #ffffff; font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+        .post-fecha { color: #94a3b8; font-size: 14px; margin-bottom: 12px; }
+        .post-estado { font-weight: 600; font-size: 14px; }
+        .post-vacio { text-align: center; color: #94a3b8; padding: 40px 20px; font-size: 15px; }
+        .post-vacio a { color: #fcd34d; font-weight: 600; text-decoration: none; }
+        .post-vacio a:hover { text-decoration: underline; }
     </style>
 </head>
-<body style="background:#f7fafc;">
+<body class="body">
     <jsp:include page="sidebar.jsp" />
     
-    <div class="container">
-        <h1 style="color:#2d3748; margin-bottom:20px;">📨 Mis Postulaciones Laborales</h1>
+    <div class="content" style="max-width: 900px;">
+        <div class="dir-greeting">📨 Seguimiento</div>
+        <h1 class="dir-titulo">Mis Postulaciones Laborales</h1>
+        <p style="color:#cbd5e1; margin-bottom:25px; font-size:15px;">Revisa el estado de tus aplicaciones a ofertas</p>
         
         <%
             try (Connection conn = DatabaseConnection.getConnection();
@@ -50,23 +55,26 @@
                     String empresa = rs.getString("empresa");
                     String estado = rs.getString("estado");
                     String fechaPost = rs.getString("fecha_postulacion");
+                    
+                    String colorEstado = "#fbbf24"; // pendiente - ámbar
+                    if (estado.equals("aceptado")) colorEstado = "#6ee7b7";
+                    else if (estado.equals("rechazado")) colorEstado = "#fca5a5";
         %>
-                    <div class="postulacion-card">
-                        <h3 style="color:#2d3748;"><%= titulo %> - <%= empresa %></h3>
-                        <p style="color:#718096; font-size:14px;">Postulado el: <%= fechaPost %></p>
-                        <p><strong>Estado:</strong> 
-                            <span style="color: <%= estado.equals("aceptado") ? "#48bb78" : estado.equals("rechazado") ? "#f56565" : "#ed8936" %>;">
-                                <%= estado.toUpperCase() %>
-                            </span>
+                    <div class="card post-card">
+                        <h3 class="post-titulo"><%= titulo %> - <%= empresa %></h3>
+                        <p class="post-fecha">📅 Postulado el: <%= fechaPost %></p>
+                        <p class="post-estado">
+                            <strong style="color:#cbd5e1;">Estado:</strong> 
+                            <span style="color: <%= colorEstado %>;"><%= estado.toUpperCase() %></span>
                         </p>
                     </div>
         <%
                 }
                 if (!hayPostulaciones) {
-                    out.println("<p style='color:#a0aec0; text-align:center; padding:40px;'>Aún no te has postulado a ninguna oferta. <a href='ofertas.jsp'>Ver ofertas disponibles</a></p>");
+                    out.println("<div class='card post-vacio'>Aún no te has postulado a ninguna oferta. <a href='ofertas.jsp'>Ver ofertas disponibles →</a></div>");
                 }
             } catch (Exception e) {
-                out.println("<p style='color:red;'>Error: " + e.getMessage() + "</p>");
+                out.println("<div class='card post-vacio' style='color:#fca5a5;'>❌ Error: " + e.getMessage() + "</div>");
             }
         %>
     </div>

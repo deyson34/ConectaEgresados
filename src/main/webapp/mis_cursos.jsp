@@ -1,9 +1,8 @@
 <%-- 
     Document   : mis_cursos
-    Created on : 25 set. 2026, 9:53:55 p. m.
+    Created on : 25 set. 2026, 9:53:55 p. m.
     Author     : Usuario
 --%>
-
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@page import="com.conectaegresados.model.Usuario"%>
 <%@page import="java.sql.*"%>
@@ -22,20 +21,26 @@
     <meta charset="UTF-8">
     <title>Mis Cursos - ConectaEgresados</title>
     <link rel="stylesheet" href="css/style.css">
+    
+    <!-- Estilos locales MÍNIMOS -->
     <style>
-        .container { max-width: 900px; margin: 30px auto; padding: 20px; }
-        .menu { background: #2d3748; padding: 15px; margin-bottom: 20px; }
-        .menu a { color: white; text-decoration: none; margin-right: 20px; }
-        .curso-card { background: white; padding: 20px; border-radius: 12px; margin-bottom: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); border-left: 4px solid #48bb78; }
-        .progreso-bar { background: #edf2f7; height: 20px; border-radius: 10px; overflow: hidden; margin-top: 10px; }
-        .progreso-fill { background: linear-gradient(90deg, #48bb78, #68d391); height: 100%; }
+        .mis-cursos-card { border-left: 4px solid #10b981; }
+        .mis-cursos-titulo { color: #ffffff; font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+        .mis-cursos-dato { color: #cbd5e1; font-size: 14px; margin-bottom: 6px; }
+        .mis-cursos-dato strong { color: #6ee7b7; }
+        .mis-cursos-vacio { text-align: center; color: #94a3b8; padding: 40px 20px; font-size: 15px; }
+        .mis-cursos-vacio a { color: #6ee7b7; font-weight: 600; }
+        .mis-cursos-estado { font-weight: 600; text-transform: uppercase; font-size: 12px; }
     </style>
 </head>
-<body style="background:#f7fafc;">
+<body class="body">
     <jsp:include page="sidebar.jsp" />
     
-    <div class="container">
-        <h1 style="color:#2d3748; margin-bottom:20px;">📝 Mis Cursos Inscritos</h1>
+    <div class="content" style="max-width: 950px;">
+        <!-- Título estilo welcome -->
+        <div class="dir-greeting">📚 Mi Progreso</div>
+        <h1 class="dir-titulo">Mis Cursos Inscritos</h1>
+        <p style="color:#cbd5e1; margin-bottom:25px; font-size:15px;">Revisa el avance de tus cursos de capacitación</p>
         
         <%
             try (Connection conn = DatabaseConnection.getConnection();
@@ -53,26 +58,26 @@
                     int progreso = rs.getInt("progreso");
                     String fechaInsc = rs.getString("fecha_inscripcion");
         %>
-                    <div class="curso-card">
-                        <h3 style="color:#2d3748;"><%= titulo %></h3>
-                        <p style="color:#718096; font-size:14px;">Inscrito el: <%= fechaInsc %></p>
-                        <p><strong>Estado:</strong> 
-                            <span style="color: <%= estado.equals("finalizado") ? "#48bb78" : "#ed8936" %>;">
+                    <div class="card mis-cursos-card">
+                        <div class="mis-cursos-titulo"><%= titulo %></div>
+                        <p class="mis-cursos-dato">📅 Inscrito el: <%= fechaInsc %></p>
+                        <p class="mis-cursos-dato"><strong>Estado:</strong> 
+                            <span class="mis-cursos-estado" style="color: <%= estado.equals("finalizado") ? "#6ee7b7" : "#fbbf24" %>;">
                                 <%= estado.toUpperCase() %>
                             </span>
                         </p>
-                        <p><strong>Progreso:</strong> <%= progreso %>%</p>
-                        <div class="progreso-bar">
-                            <div class="progreso-fill" style="width: <%= progreso %>%;"></div>
+                        <p class="mis-cursos-dato"><strong>Progreso:</strong> <%= progreso %>%</p>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: <%= progreso %>%;"></div>
                         </div>
                     </div>
         <%
                 }
                 if (!hayCursos) {
-                    out.println("<p style='color:#a0aec0; text-align:center; padding:40px;'>Aún no estás inscrito en ningún curso. <a href='cursos.jsp'>Ver cursos disponibles</a></p>");
+                    out.println("<div class='card mis-cursos-vacio'>Aún no estás inscrito en ningún curso. <a href='cursos.jsp'>Ver cursos disponibles →</a></div>");
                 }
             } catch (Exception e) {
-                out.println("<p style='color:red;'>Error: " + e.getMessage() + "</p>");
+                out.println("<div class='card mis-cursos-vacio' style='color:#fca5a5;'>❌ Error: " + e.getMessage() + "</div>");
             }
         %>
     </div>

@@ -1,9 +1,8 @@
 <%-- 
     Document   : eventos
-    Created on : 25 set. 2026, 10:27:32 p. m.
+    Created on : 25 set. 2026, 10:27:32 p. m.
     Author     : Usuario
 --%>
-
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@page import="com.conectaegresados.model.Usuario"%>
 <%@page import="java.sql.*"%>
@@ -22,27 +21,28 @@
     <meta charset="UTF-8">
     <title>Eventos - ConectaEgresados</title>
     <link rel="stylesheet" href="css/style.css">
+    
     <style>
-        .container { max-width: 1000px; margin: 30px auto; padding: 20px; }
-        .menu { background: #2d3748; padding: 15px; margin-bottom: 20px; }
-        .menu a { color: white; text-decoration: none; margin-right: 20px; }
-        .menu a:hover { color: #667eea; }
-        .evento-card { background: white; padding: 20px; border-radius: 12px; margin-bottom: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); border-left: 4px solid #38b2ac; }
-        .evento-card h3 { color: #2d3748; margin-bottom: 8px; }
-        .evento-card p { color: #718096; margin-bottom: 5px; font-size: 14px; }
-        .btn-registrar { background: #38b2ac; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; text-decoration: none; display: inline-block; font-size: 14px; }
-        .btn-registrar:hover { background: #319795; }
-        .btn-detalle { background: #667eea; color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; text-decoration: none; display: inline-block; font-size: 14px; margin-right: 10px; }
-        .badge { background: #edf2f7; padding: 4px 10px; border-radius: 15px; font-size: 12px; margin-right: 5px; }
-        .badge.virtual { background: #bee3f8; color: #2c5282; }
-        .badge.presencial { background: #c6f6d5; color: #22543d; }
+        .ev-card { border-left: 4px solid #2dd4bf; }
+        .ev-titulo { color: #ffffff; font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+        .ev-desc { color: #cbd5e1; font-size: 14px; margin-bottom: 12px; line-height: 1.5; }
+        .ev-badge { background: rgba(45,212,191,0.15); color: #5eead4; padding: 5px 12px; border-radius: 999px; font-size: 12px; margin-right: 6px; display: inline-block; margin-bottom: 6px; }
+        .ev-badge.virtual { background: rgba(96,165,250,0.15); color: #93c5fd; }
+        .ev-badge.presencial { background: rgba(16,185,129,0.15); color: #6ee7b7; }
+        .ev-vacio { text-align: center; color: #94a3b8; padding: 40px 20px; font-size: 15px; }
+        .btn-registrar { background: #2dd4bf; color: #052e26; padding: 8px 20px; border-radius: 999px; font-size: 14px; font-weight: 600; text-decoration: none; display: inline-block; border: none; cursor: pointer; transition: background 0.2s, transform 0.2s; }
+        .btn-registrar:hover { background: #99f6e4; transform: translateY(-1px); text-decoration: none; color: #052e26; }
+        .btn-detalle { background: rgba(255,255,255,0.1); color: #ffffff; padding: 8px 20px; border-radius: 999px; font-size: 14px; font-weight: 600; text-decoration: none; display: inline-block; border: 1px solid rgba(255,255,255,0.2); margin-right: 10px; transition: background 0.2s; }
+        .btn-detalle:hover { background: rgba(255,255,255,0.2); text-decoration: none; color: #ffffff; }
     </style>
 </head>
-<body style="background:#f7fafc;">
+<body class="body">
     <jsp:include page="sidebar.jsp" />
     
-    <div class="container">
-        <h1 style="color:#2d3748; margin-bottom:20px;">📅 Eventos y Encuentros de Egresados</h1>
+    <div class="content" style="max-width: 1000px;">
+        <div class="dir-greeting">📅 Comunidad</div>
+        <h1 class="dir-titulo">Eventos y Encuentros</h1>
+        <p style="color:#cbd5e1; margin-bottom:25px; font-size:15px;">Conéctate, aprende y crece junto a la comunidad de egresados</p>
         
         <%
             try (Connection conn = DatabaseConnection.getConnection();
@@ -61,15 +61,18 @@
                     String modalidad = rs.getString("modalidad") != null ? rs.getString("modalidad") : "Presencial";
                     int cupo = rs.getInt("cupo_maximo");
         %>
-                    <div class="evento-card">
-                        <h3><%= titulo %></h3>
-                        <p><strong>Descripción:</strong> <%= descripcion != null ? descripcion : "Sin descripción" %></p>
-                        <p>
-                            <span class="badge">🕐 <%= fechaHora %></span>
-                            <span class="badge <%= modalidad.equalsIgnoreCase("Virtual") ? "virtual" : "presencial" %>">📍 <%= modalidad %></span>
-                            <span class="badge">🏛️ <%= lugar != null ? lugar : "Por definir" %></span>
-                            <span class="badge">👥 Cupo: <%= cupo > 0 ? cupo : "Ilimitado" %></span>
+                    <div class="card ev-card">
+                        <h3 class="ev-titulo"><%= titulo %></h3>
+                        <p class="ev-desc">
+                            <strong style="color:#94a3b8;">Descripción:</strong> 
+                            <%= descripcion != null ? descripcion : "Sin descripción" %>
                         </p>
+                        <div>
+                            <span class="ev-badge">🕐 <%= fechaHora %></span>
+                            <span class="ev-badge <%= modalidad.equalsIgnoreCase("Virtual") ? "virtual" : "presencial" %>">📍 <%= modalidad %></span>
+                            <span class="ev-badge">🏛️ <%= lugar != null ? lugar : "Por definir" %></span>
+                            <span class="ev-badge">👥 Cupo: <%= cupo > 0 ? cupo : "Ilimitado" %></span>
+                        </div>
                         <br>
                         <a href="evento_detalle.jsp?id=<%= idEvento %>" class="btn-detalle">📖 Ver Detalle</a>
                         <% if (!esAdmin) { %>
@@ -79,10 +82,10 @@
         <%
                 }
                 if (!hayEventos) {
-                    out.println("<p style='color:#a0aec0; text-align:center; padding:40px;'>No hay eventos programados en este momento.</p>");
+                    out.println("<div class='card ev-vacio'>No hay eventos programados en este momento. Vuelve pronto ✨</div>");
                 }
             } catch (Exception e) {
-                out.println("<p style='color:red;'>Error: " + e.getMessage() + "</p>");
+                out.println("<div class='card ev-vacio' style='color:#fca5a5;'>❌ Error: " + e.getMessage() + "</div>");
             }
         %>
     </div>

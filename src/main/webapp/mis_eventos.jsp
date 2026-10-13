@@ -1,9 +1,8 @@
 <%-- 
     Document   : mis_eventos
-    Created on : 25 set. 2026, 10:27:58 p. m.
+    Created on : 25 set. 2026, 10:27:58 p. m.
     Author     : Usuario
 --%>
-
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@page import="com.conectaegresados.model.Usuario"%>
 <%@page import="java.sql.*"%>
@@ -22,18 +21,23 @@
     <meta charset="UTF-8">
     <title>Mis Eventos - ConectaEgresados</title>
     <link rel="stylesheet" href="css/style.css">
+    
     <style>
-        .container { max-width: 900px; margin: 30px auto; padding: 20px; }
-        .menu { background: #2d3748; padding: 15px; margin-bottom: 20px; }
-        .menu a { color: white; text-decoration: none; margin-right: 20px; }
-        .evento-card { background: white; padding: 20px; border-radius: 12px; margin-bottom: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); border-left: 4px solid #38b2ac; }
+        .evento-card { border-left: 4px solid #2dd4bf; }
+        .evento-titulo { color: #ffffff; font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+        .evento-detalle { color: #94a3b8; font-size: 14px; margin-bottom: 12px; }
+        .evento-vacio { text-align: center; color: #94a3b8; padding: 40px 20px; font-size: 15px; }
+        .evento-vacio a { color: #5eead4; font-weight: 600; text-decoration: none; }
+        .evento-vacio a:hover { text-decoration: underline; }
     </style>
 </head>
-<body style="background:#f7fafc;">
+<body class="body">
     <jsp:include page="sidebar.jsp" />
     
-    <div class="container">
-        <h1 style="color:#2d3748; margin-bottom:20px;">🎫 Eventos a los que estoy registrado</h1>
+    <div class="content" style="max-width: 900px;">
+        <div class="dir-greeting">🎫 Actividad</div>
+        <h1 class="dir-titulo">Eventos a los que Asisto</h1>
+        <p style="color:#cbd5e1; margin-bottom:25px; font-size:15px;">Confirma tu asistencia y mantente informado</p>
         
         <%
             try (Connection conn = DatabaseConnection.getConnection();
@@ -52,24 +56,25 @@
                     String modalidad = rs.getString("modalidad");
                     boolean confirmado = rs.getBoolean("confirmado");
         %>
-                    <div class="evento-card">
-                        <h3 style="color:#2d3748;"><%= titulo %></h3>
-                        <p style="color:#718096; font-size:14px;">📅 <%= fechaHora %> | 📍 <%= modalidad %> | 🏛️ <%= lugar != null ? lugar : "Por definir" %></p>
-                        <p><strong>Estado:</strong> 
+                    <div class="card evento-card">
+                        <h3 class="evento-titulo"><%= titulo %></h3>
+                        <p class="evento-detalle">📅 <%= fechaHora %> · 📍 <%= modalidad %> · 🏛️ <%= lugar != null ? lugar : "Por definir" %></p>
+                        <p>
+                            <strong style="color:#cbd5e1;">Estado:</strong> 
                             <% if (confirmado) { %>
-                                <span style="color:#48bb78;">✅ Asistencia confirmada</span>
+                                <span style="color:#6ee7b7; font-weight:600;">✅ Asistencia confirmada</span>
                             <% } else { %>
-                                <span style="color:#ed8936;">⏳ Pendiente de confirmación</span>
+                                <span style="color:#fbbf24; font-weight:600;">⏳ Pendiente de confirmación</span>
                             <% } %>
                         </p>
                     </div>
         <%
                 }
                 if (!hayEventos) {
-                    out.println("<p style='color:#a0aec0; text-align:center; padding:40px;'>Aún no estás registrado en ningún evento. <a href='eventos.jsp'>Ver eventos disponibles</a></p>");
+                    out.println("<div class='card evento-vacio'>Aún no estás registrado en ningún evento. <a href='eventos.jsp'>Ver eventos disponibles →</a></div>");
                 }
             } catch (Exception e) {
-                out.println("<p style='color:red;'>Error: " + e.getMessage() + "</p>");
+                out.println("<div class='card evento-vacio' style='color:#fca5a5;'>❌ Error: " + e.getMessage() + "</div>");
             }
         %>
     </div>

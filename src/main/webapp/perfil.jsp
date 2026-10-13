@@ -1,9 +1,8 @@
 <%-- 
     Document   : perfil
-    Created on : 25 set. 2026, 8:56:01 p. m.
+    Created on : 25 set. 2026, 8:56:01 p. m.
     Author     : Usuario
 --%>
-
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@page import="com.conectaegresados.model.Usuario"%>
 <%@page import="java.sql.*"%>
@@ -17,10 +16,7 @@
     int idUsuario = usuario.getIdUsuario();
     boolean esAdmin = (usuario.getIdRol() == 1);
     
-    // ✅ ABRIMOS UNA SOLA CONEXIÓN PARA TODA LA PÁGINA
     Connection conn = DatabaseConnection.getConnection();
-
-    // Obtener datos del perfil
     String carrera = "";
     int anioEgreso = 0;
     String linkedin = "";
@@ -46,48 +42,56 @@
     <meta charset="UTF-8">
     <title>Mi Perfil - ConectaEgresados</title>
     <link rel="stylesheet" href="css/style.css">
+    
+    <!-- Estilos locales MÍNIMOS (solo lo específico del perfil) -->
     <style>
-        .container { max-width: 900px; margin: 30px auto; padding: 20px; }
-        .card { background: white; padding: 25px; border-radius: 12px; margin-bottom: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-        .card h2 { color: #4a5568; margin-bottom: 15px; border-bottom: 2px solid #667eea; padding-bottom: 8px; }
-        .info-row { display: flex; margin-bottom: 10px; }
-        .info-label { font-weight: 600; color: #718096; width: 200px; }
-        .info-value { color: #2d3748; }
-        .btn-edit { background: #667eea; color: white; padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; text-decoration: none; display: inline-block; }
-        .btn-edit:hover { background: #5a67d8; }
-        .badge { background: #edf2f7; padding: 4px 10px; border-radius: 15px; font-size: 12px; margin-right: 5px; display: inline-block; margin-bottom: 5px; }
-        .experiencia-item { border-left: 3px solid #667eea; padding-left: 15px; margin-bottom: 15px; }
-        .menu { background: #2d3748; padding: 15px; margin-bottom: 20px; }
-        .menu a { color: white; text-decoration: none; margin-right: 20px; }
-        .menu a:hover { color: #667eea; }
+        .perfil-info-row { display: flex; margin-bottom: 10px; flex-wrap: wrap; }
+        .perfil-info-label { font-weight: 600; color: #6ee7b7; width: 180px; font-size: 14px; }
+        .perfil-info-value { color: #ffffff; font-size: 14px; flex: 1; }
+        .perfil-item { border-left: 3px solid #10b981; padding-left: 15px; margin-bottom: 15px; }
+        .perfil-item strong { color: #ffffff; }
+        .perfil-item small { color: #94a3b8; font-size: 12px; }
+        .perfil-vacio { color: #94a3b8; font-size: 14px; }
+        .perfil-habilidad { background: rgba(16,185,129,0.15); color: #6ee7b7; padding: 5px 12px; border-radius: 999px; font-size: 12px; margin-right: 6px; display: inline-block; margin-bottom: 6px; }
+        .perfil-btn-edit { background: #10b981; color: #052e26; padding: 10px 24px; border-radius: 999px; font-size: 14px; font-weight: 600; text-decoration: none; display: inline-block; transition: background 0.2s, transform 0.2s; }
+        .perfil-btn-edit:hover { background: #d1fae5; transform: translateY(-1px); text-decoration: none; }
+        .perfil-seccion-titulo { color: #34d399 !important; font-size: 18px; font-weight: 700; margin-bottom: 15px; padding-bottom: 8px; border-bottom: 1px solid rgba(255,255,255,0.1); }
     </style>
 </head>
-<body style="background:#f7fafc;">
+<body class="body">
     <jsp:include page="sidebar.jsp" />
     
-    <div class="container">
+    <div class="content" style="max-width: 950px;">
+        <!-- Título estilo welcome (usa clases globales) -->
+        <div class="dir-greeting">👤 Cuenta</div>
+        <h1 class="dir-titulo">Mi Perfil</h1>
+        <p style="color:#cbd5e1; margin-bottom:25px; font-size:15px;">Revisa y actualiza tu información personal, académica y profesional</p>
+        
+        <!-- Datos Personales -->
         <div class="card">
-            <h2>👤 Datos Personales</h2>
-            <div class="info-row"><div class="info-label">Nombre completo:</div><div class="info-value"><%= usuario.getNombres() %> <%= usuario.getApellidos() %></div></div>
-            <div class="info-row"><div class="info-label">DNI / C.E.:</div><div class="info-value"><%= usuario.getDniCe() %></div></div>
-            <div class="info-row"><div class="info-label">Correo:</div><div class="info-value"><%= usuario.getCorreo() %></div></div>
-            <div class="info-row"><div class="info-label">Teléfono:</div><div class="info-value"><%= usuario.getTelefono() != null ? usuario.getTelefono() : "No especificado" %></div></div>
-            <div class="info-row"><div class="info-label">Ciudad / País:</div><div class="info-value"><%= usuario.getCiudadPais() != null ? usuario.getCiudadPais() : "No especificado" %></div></div>
-            <div class="info-row"><div class="info-label">Rol:</div><div class="info-value"><span class="badge" style="background:#667eea; color:white;"><%= usuario.getNombreRol() %></span></div></div>
+            <h2 class="perfil-seccion-titulo">👤 Datos Personales</h2>
+            <div class="perfil-info-row"><div class="perfil-info-label">Nombre completo:</div><div class="perfil-info-value"><%= usuario.getNombres() %> <%= usuario.getApellidos() %></div></div>
+            <div class="perfil-info-row"><div class="perfil-info-label">DNI / C.E.:</div><div class="perfil-info-value"><%= usuario.getDniCe() %></div></div>
+            <div class="perfil-info-row"><div class="perfil-info-label">Correo:</div><div class="perfil-info-value"><%= usuario.getCorreo() %></div></div>
+            <div class="perfil-info-row"><div class="perfil-info-label">Teléfono:</div><div class="perfil-info-value"><%= usuario.getTelefono() != null ? usuario.getTelefono() : "No especificado" %></div></div>
+            <div class="perfil-info-row"><div class="perfil-info-label">Ciudad / País:</div><div class="perfil-info-value"><%= usuario.getCiudadPais() != null ? usuario.getCiudadPais() : "No especificado" %></div></div>
+            <div class="perfil-info-row"><div class="perfil-info-label">Rol:</div><div class="perfil-info-value"><span class="badge <%= esAdmin ? "admin" : "egresado" %>"><%= usuario.getNombreRol() %></span></div></div>
             <br>
-            <a href="editar_perfil.jsp" class="btn-edit">✏️ Editar Perfil</a>
+            <a href="editar_perfil.jsp" class="perfil-btn-edit">✏️ Editar Perfil</a>
         </div>
         
+        <!-- Información de Egresado -->
         <div class="card">
-            <h2>🎓 Información de Egresado</h2>
-            <div class="info-row"><div class="info-label">Carrera:</div><div class="info-value"><%= carrera %></div></div>
-            <div class="info-row"><div class="info-label">Año de egreso:</div><div class="info-value"><%= anioEgreso > 0 ? anioEgreso : "No especificado" %></div></div>
-            <div class="info-row"><div class="info-label">LinkedIn:</div><div class="info-value"><%= !linkedin.isEmpty() ? "<a href='" + linkedin + "' target='_blank'>" + linkedin + "</a>" : "No especificado" %></div></div>
-            <div class="info-row"><div class="info-label">Biografía:</div><div class="info-value"><%= biografia %></div></div>
+            <h2 class="perfil-seccion-titulo">🎓 Información de Egresado</h2>
+            <div class="perfil-info-row"><div class="perfil-info-label">Carrera:</div><div class="perfil-info-value"><%= carrera %></div></div>
+            <div class="perfil-info-row"><div class="perfil-info-label">Año de egreso:</div><div class="perfil-info-value"><%= anioEgreso > 0 ? anioEgreso : "No especificado" %></div></div>
+            <div class="perfil-info-row"><div class="perfil-info-label">LinkedIn:</div><div class="perfil-info-value"><%= !linkedin.isEmpty() ? "<a href='" + linkedin + "' target='_blank' style='color:#6ee7b7;'>" + linkedin + "</a>" : "No especificado" %></div></div>
+            <div class="perfil-info-row"><div class="perfil-info-label">Biografía:</div><div class="perfil-info-value" style="line-height:1.6;"><%= biografia %></div></div>
         </div>
         
+        <!-- Información Académica -->
         <div class="card">
-            <h2>📜 Información Académica</h2>
+            <h2 class="perfil-seccion-titulo">📜 Información Académica</h2>
             <%
                 try (PreparedStatement pstmt = conn.prepareStatement(
                         "SELECT grado_obtenido, anio_graduacion, institucion FROM informacion_academica WHERE id_usuario = ? ORDER BY anio_graduacion DESC")) {
@@ -100,23 +104,24 @@
                         int anio = rs.getInt("anio_graduacion");
                         String institucion = rs.getString("institucion");
             %>
-                        <div class="experiencia-item">
+                        <div class="perfil-item">
                             <strong><%= grado %></strong> - <%= institucion %><br>
-                            <small style="color:#718096;">Año: <%= anio %></small>
+                            <small>Año: <%= anio %></small>
                         </div>
             <%
                     }
                     if (!hayDatos) {
-                        out.println("<p style='color:#a0aec0;'>No hay información académica registrada.</p>");
+                        out.println("<p class='perfil-vacio'>No hay información académica registrada. <a href='editar_perfil.jsp' style='color:#6ee7b7;'>Agregar ahora</a></p>");
                     }
                 } catch (Exception e) {
-                    out.println("<p style='color:red;'>Error: " + e.getMessage() + "</p>");
+                    out.println("<p style='color:#fca5a5;'>Error: " + e.getMessage() + "</p>");
                 }
             %>
         </div>
         
+        <!-- Experiencia Laboral -->
         <div class="card">
-            <h2>💼 Experiencia Laboral</h2>
+            <h2 class="perfil-seccion-titulo">💼 Experiencia Laboral</h2>
             <%
                 try (PreparedStatement pstmt = conn.prepareStatement(
                         "SELECT empresa, cargo, fecha_inicio, fecha_fin, es_actual, sector FROM experiencia_laboral WHERE id_usuario = ? ORDER BY fecha_inicio DESC")) {
@@ -132,24 +137,25 @@
                         boolean actual = rs.getBoolean("es_actual");
                         String sector = rs.getString("sector");
             %>
-                        <div class="experiencia-item">
+                        <div class="perfil-item">
                             <strong><%= cargo %></strong> en <%= empresa %>
-                            <% if (actual) { %><span class="badge" style="background:#48bb78; color:white;">Actual</span><% } %><br>
-                            <small style="color:#718096;"><%= fechaInicio %> - <%= fechaFin != null ? fechaFin : "Presente" %> | Sector: <%= sector != null ? sector : "No especificado" %></small>
+                            <% if (actual) { %><span class="badge activo">Actual</span><% } %><br>
+                            <small><%= fechaInicio %> - <%= fechaFin != null ? fechaFin : "Presente" %> | Sector: <%= sector != null ? sector : "No especificado" %></small>
                         </div>
             <%
                     }
                     if (!hayDatos) {
-                        out.println("<p style='color:#a0aec0;'>No hay experiencia laboral registrada.</p>");
+                        out.println("<p class='perfil-vacio'>No hay experiencia laboral registrada. <a href='editar_perfil.jsp' style='color:#6ee7b7;'>Agregar ahora</a></p>");
                     }
                 } catch (Exception e) {
-                    out.println("<p style='color:red;'>Error: " + e.getMessage() + "</p>");
+                    out.println("<p style='color:#fca5a5;'>Error: " + e.getMessage() + "</p>");
                 }
             %>
         </div>
         
+        <!-- Habilidades -->
         <div class="card">
-            <h2>⚡ Habilidades</h2>
+            <h2 class="perfil-seccion-titulo">⚡ Habilidades</h2>
             <%
                 try (PreparedStatement pstmt = conn.prepareStatement(
                         "SELECT ch.nombre_habilidad, ch.tipo, he.nivel_dominio " +
@@ -164,28 +170,22 @@
                         String tipo = rs.getString("tipo");
                         int nivel = rs.getInt("nivel_dominio");
             %>
-                        <span class="badge"><%= habilidad %> (<%= tipo %>) - <%= nivel %>%</span>
+                        <span class="perfil-habilidad"><%= habilidad %> · <%= tipo %> · <%= nivel %>%</span>
             <%
                     }
                     if (!hayDatos) {
-                        out.println("<p style='color:#a0aec0;'>No hay habilidades registradas.</p>");
+                        out.println("<p class='perfil-vacio'>No hay habilidades registradas. <a href='editar_perfil.jsp' style='color:#6ee7b7;'>Agregar ahora</a></p>");
                     }
                 } catch (Exception e) {
-                    out.println("<p style='color:red;'>Error: " + e.getMessage() + "</p>");
+                    out.println("<p style='color:#fca5a5;'>Error: " + e.getMessage() + "</p>");
                 }
             %>
         </div>
     </div>
 </body>
 </html>
-
 <%
-    // ✅ CERRAMOS la conexión AL FINAL de la página (una sola vez)
     if (conn != null) {
-        try { 
-            conn.close(); 
-        } catch (Exception e) {
-            // Ignorar o manejar error de cierre
-        }
+        try { conn.close(); } catch (Exception e) { }
     }
 %>
