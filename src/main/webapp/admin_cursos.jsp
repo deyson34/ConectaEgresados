@@ -25,9 +25,8 @@
 <html>
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gestionar Cursos - ConectaEgresados</title>
-    <link rel="stylesheet" href="css/style.css">
+    <%@ include file="includes/bootstrap-head.jspf" %>
     
     <style>
         .curso-form-card { margin-bottom: 30px; }
@@ -59,7 +58,7 @@
 <body class="body">
     <jsp:include page="sidebar.jsp" />
     
-    <div class="content" style="max-width: 1100px; width: 95%;">
+    <div class="content" style="max-width: 1100px;">
         <a href="dashboard.jsp" class="btn-volver">← Volver al Inicio</a>
         
         <div class="dir-greeting">📚 Administración</div>

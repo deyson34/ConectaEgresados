@@ -20,7 +20,7 @@
 <head>
     <meta charset="UTF-8">
     <title>Mis Cursos - ConectaEgresados</title>
-    <link rel="stylesheet" href="css/style.css">
+    <%@ include file="includes/bootstrap-head.jspf" %>
     
     <!-- Estilos locales MÍNIMOS -->
     <style>

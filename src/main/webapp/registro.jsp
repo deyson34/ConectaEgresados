@@ -9,9 +9,23 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ConectaEgresados - Registro</title>
-    <link rel="stylesheet" href="css/style.css">
+    <%@ include file="includes/bootstrap-head.jspf" %>
+    <style>
+        .phone-input { display: flex; align-items: stretch; }
+        .phone-country-code {
+            display: flex;
+            align-items: center;
+            padding: 0 14px;
+            border: 1px solid #cbd5e1;
+            border-right: 0;
+            border-radius: 6px 0 0 6px;
+            background: #fff;
+            color: #334155;
+            font-size: 14px;
+        }
+        .phone-input input { min-width: 0; flex: 1; width: auto; border-radius: 0 6px 6px 0; }
+    </style>
 </head>
 <body class="login-body">
     <div class="login-container register-container">
@@ -40,51 +54,68 @@
         <form action="registro" method="POST">
 
             <div class="form-group">
-                <label>DNI / C.E.</label>
-                <input type="text" name="dni_ce" required maxlength="15" placeholder="Ej: 71234567">
+                <label for="dni_ce">DNI (8 dígitos)</label>
+                <input type="text" id="dni_ce" name="dni_ce" required minlength="8" maxlength="8"
+                       inputmode="numeric" pattern="[0-9]{8}" title="Ingresa exactamente 8 dígitos."
+                       data-digits-only placeholder="Ej: 71234567" autocomplete="off">
             </div>
 
             <div class="form-row">
                 <div class="form-group">
-                    <label>Nombres</label>
-                    <input type="text" name="nombres" required placeholder="Ej: María">
+                    <label for="nombres">Nombres</label>
+                    <input type="text" id="nombres" name="nombres" required minlength="2" maxlength="80"
+                           data-letters-only title="Usa letras, espacios, guiones o apóstrofes."
+                           autocomplete="given-name" placeholder="Ej: María">
                 </div>
                 <div class="form-group">
-                    <label>Apellidos</label>
-                    <input type="text" name="apellidos" required placeholder="Ej: González Pérez">
-                </div>
-            </div>
-
-            <div class="form-row">
-                <div class="form-group">
-                    <label>Correo electrónico</label>
-                    <input type="email" name="correo" required placeholder="tucorreo@ejemplo.com" autocomplete="email">
-                </div>
-                <div class="form-group">
-                    <label>Teléfono</label>
-                    <input type="text" name="telefono" maxlength="20" placeholder="Ej: 912345678">
+                    <label for="apellidos">Apellidos</label>
+                    <input type="text" id="apellidos" name="apellidos" required minlength="2" maxlength="80"
+                           data-letters-only title="Usa letras, espacios, guiones o apóstrofes."
+                           autocomplete="family-name" placeholder="Ej: González Pérez">
                 </div>
             </div>
 
             <div class="form-row">
                 <div class="form-group">
-                    <label>Fecha de nacimiento</label>
-                    <input type="date" name="fecha_nacimiento">
+                    <label for="correo">Correo electrónico</label>
+                    <input type="email" id="correo" name="correo" required maxlength="254"
+                           title="Ingresa un correo válido, por ejemplo nombre@gmail.com o nombre@unidelavida.edu.pe."
+                           placeholder="tucorreo@ejemplo.com" autocomplete="email">
                 </div>
                 <div class="form-group">
-                    <label>Ciudad / País</label>
-                    <input type="text" name="ciudad_pais" placeholder="Ej: Arequipa, Perú">
+                    <label for="telefono">Teléfono (Perú)</label>
+                    <div class="phone-input">
+                        <span class="phone-country-code" aria-label="Código de país Perú">+51</span>
+                        <input type="tel" id="telefono" name="telefono" minlength="9" maxlength="9"
+                               inputmode="numeric" pattern="[0-9]{9}" title="Ingresa los 9 dígitos del número peruano."
+                               data-digits-only placeholder="912345678" autocomplete="tel-national">
+                    </div>
                 </div>
             </div>
 
             <div class="form-row">
                 <div class="form-group">
-                    <label>Contraseña</label>
-                    <input type="password" name="contrasena" required minlength="6" placeholder="Mínimo 6 caracteres" autocomplete="new-password">
+                    <label for="fecha_nacimiento">Fecha de nacimiento</label>
+                    <input type="date" id="fecha_nacimiento" name="fecha_nacimiento">
                 </div>
                 <div class="form-group">
-                    <label>Confirmar contraseña</label>
-                    <input type="password" name="confirmar_contrasena" required autocomplete="new-password">
+                    <label for="ciudad_pais">Ciudad / País</label>
+                    <input type="text" id="ciudad_pais" name="ciudad_pais" maxlength="100"
+                           data-place-only title="Usa letras y separadores habituales, por ejemplo: Arequipa, Perú."
+                           placeholder="Ej: Arequipa, Perú">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="contrasena">Contraseña</label>
+                    <input type="password" id="contrasena" name="contrasena" required minlength="10" maxlength="128"
+                           placeholder="Mínimo 10 caracteres" autocomplete="new-password">
+                </div>
+                <div class="form-group">
+                    <label for="confirmar_contrasena">Confirmar contraseña</label>
+                    <input type="password" id="confirmar_contrasena" name="confirmar_contrasena"
+                           required minlength="10" maxlength="128" autocomplete="new-password">
                 </div>
             </div>
 
@@ -93,5 +124,28 @@
 
         <p class="footer-text">¿Ya tienes cuenta? <a href="login.jsp">Inicia sesión aquí</a></p>
     </div>
+    <script>
+        document.querySelectorAll("[data-digits-only]").forEach(function (input) {
+            input.addEventListener("input", function () {
+                input.value = input.value.replace(/[^0-9]/g, "");
+            });
+        });
+
+        document.querySelectorAll("[data-letters-only]").forEach(function (input) {
+            input.addEventListener("input", function () {
+                input.value = input.value.replace(/[^\p{L}\p{M} '\u2019-]/gu, "");
+            });
+        });
+
+        var ciudadPais = document.querySelector("[data-place-only]");
+        ciudadPais.addEventListener("input", function () {
+            ciudadPais.value = ciudadPais.value.replace(/[^\p{L}\p{M}\s,.'\u2019()\/-]/gu, "");
+        });
+
+        var fechaNacimiento = document.getElementById("fecha_nacimiento");
+        var hoy = new Date();
+        hoy.setMinutes(hoy.getMinutes() - hoy.getTimezoneOffset());
+        fechaNacimiento.max = hoy.toISOString().slice(0, 10);
+    </script>
 </body>
 </html>

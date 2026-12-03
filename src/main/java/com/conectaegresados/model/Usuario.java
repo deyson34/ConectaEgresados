@@ -10,7 +10,6 @@ public class Usuario {
     private String nombres;
     private String apellidos;
     private String correo;
-    private String contrasena;
     private String telefono;
     private String fechaNacimiento;
     private String ciudadPais;
@@ -21,11 +20,6 @@ public class Usuario {
     // CONSTRUCTORES
     // =====================================================
     public Usuario() {}
-
-    public Usuario(String correo, String contrasena) {
-        this.correo = correo;
-        this.contrasena = contrasena;
-    }
 
     // =====================================================
     // GETTERS Y SETTERS
@@ -44,9 +38,6 @@ public class Usuario {
 
     public String getCorreo() { return correo; }
     public void setCorreo(String correo) { this.correo = correo; }
-
-    public String getContrasena() { return contrasena; }
-    public void setContrasena(String contrasena) { this.contrasena = contrasena; }
 
     public String getTelefono() { return telefono; }
     public void setTelefono(String telefono) { this.telefono = telefono; }

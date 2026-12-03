@@ -24,7 +24,7 @@
 <head>
     <meta charset="UTF-8">
     <title>Directorio - ConectaEgresados</title>
-    <link rel="stylesheet" href="css/style.css">
+    <%@ include file="includes/bootstrap-head.jspf" %>
     
     <!-- ✅ ESTILOS LOCALES basados en el welcome del dashboard (NO toca tu CSS) -->
     <style>

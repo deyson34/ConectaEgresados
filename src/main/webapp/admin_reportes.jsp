@@ -69,7 +69,7 @@
 <head>
     <meta charset="UTF-8">
     <title>Reportes y Estadísticas - ConectaEgresados</title>
-    <link rel="stylesheet" href="css/style.css">
+    <%@ include file="includes/bootstrap-head.jspf" %>
     <style>
         .container { max-width: 1100px; margin: 30px auto; padding: 20px; }
         .menu { background: #1a202c; padding: 15px; margin-bottom: 20px; }

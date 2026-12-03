@@ -8,13 +8,17 @@
 <%
     Usuario usuario = (Usuario) session.getAttribute("usuarioLogueado");
     if (usuario == null) { response.sendRedirect("login.jsp"); return; }
+    String telefonoNacional = usuario.getTelefono();
+    if (telefonoNacional != null && telefonoNacional.startsWith("+51")) {
+        telefonoNacional = telefonoNacional.substring(3);
+    }
 %>
 <!DOCTYPE html>
 <html>
 <head>
     <meta charset="UTF-8">
     <title>Editar Perfil - ConectaEgresados</title>
-    <link rel="stylesheet" href="css/style.css">
+    <%@ include file="includes/bootstrap-head.jspf" %>
     
     <!-- Estilos locales MÍNIMOS para pestañas -->
     <style>
@@ -38,6 +42,9 @@
         .edit-btn-guardar:hover { background: #d1fae5; transform: translateY(-1px); }
         .edit-btn-agregar { background: rgba(255,255,255,0.08); color: #ffffff; border: 1px solid rgba(255,255,255,0.25); padding: 8px 20px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer; transition: background 0.2s; }
         .edit-btn-agregar:hover { background: rgba(255,255,255,0.16); }
+        .phone-input { display: flex; align-items: stretch; }
+        .phone-country-code { display: flex; align-items: center; padding: 0 14px; border: 1px solid rgba(255,255,255,0.15); border-right: 0; border-radius: 6px 0 0 6px; background: rgba(255,255,255,0.08); color: #cbd5e1; }
+        .phone-input input { min-width: 0; flex: 1; width: auto; border-radius: 0 6px 6px 0; }
     </style>
 </head>
 <body class="body">
@@ -54,7 +61,7 @@
         if (mensaje != null) {
             session.removeAttribute("mensaje");
     %>
-        <div class="alert success" style="background: rgba(16,185,129,0.15); color: #6ee7b7; border-color: rgba(52,211,153,0.3); padding: 12px 18px; border-radius: 8px; margin-bottom: 20px;"><%= mensaje %></div>
+        <div class="alert <%= mensaje.startsWith("❌") ? "error" : "success" %>"><%= mensaje %></div>
     <% } %>
     
     <!-- PESTAÑAS -->
@@ -71,8 +78,14 @@
             <h3 class="edit-seccion-titulo">👤 Información Básica</h3>
             <form action="editar_perfil" method="POST">
                 <div class="form-group">
-                    <label style="color:#cbd5e1;">📱 Teléfono:</label>
-                    <input type="text" name="telefono" value="<%= usuario.getTelefono() != null ? usuario.getTelefono() : "" %>" style="background:rgba(255,255,255,0.08); border-color:rgba(255,255,255,0.15); color:#fff;">
+                    <label for="telefono" style="color:#cbd5e1;">📱 Teléfono (Perú):</label>
+                    <div class="phone-input">
+                        <span class="phone-country-code" aria-label="Código de país Perú">+51</span>
+                        <input type="tel" id="telefono" name="telefono" value="<%= telefonoNacional != null ? telefonoNacional : "" %>"
+                               minlength="9" maxlength="9" inputmode="numeric" pattern="[0-9]{9}"
+                               data-digits-only placeholder="912345678" autocomplete="tel-national"
+                               style="background:rgba(255,255,255,0.08); border-color:rgba(255,255,255,0.15); color:#fff;">
+                    </div>
                 </div>
                 <div class="form-group">
                     <label style="color:#cbd5e1;">📍 Ciudad / País:</label>
@@ -261,6 +274,12 @@
 </div>
 
 <script>
+document.querySelectorAll("[data-digits-only]").forEach(function (input) {
+    input.addEventListener("input", function () {
+        input.value = input.value.replace(/[^0-9]/g, "");
+    });
+});
+
 function openTab(evt, tabName) {
     var i, tabcontent, tablinks;
     tabcontent = document.getElementsByClassName("tab-content");

@@ -33,6 +33,13 @@ public class EditarPerfilServlet extends HttpServlet {
         
         int idUsuario = usuario.getIdUsuario();
         String telefono = request.getParameter("telefono");
+        telefono = telefono != null ? telefono.trim() : null;
+        if (telefono != null && !telefono.isEmpty() && !telefono.matches("[0-9]{9}")) {
+            session.setAttribute("mensaje", "❌ El teléfono peruano debe contener exactamente 9 dígitos");
+            response.sendRedirect("editar_perfil.jsp");
+            return;
+        }
+        telefono = telefono == null || telefono.isEmpty() ? null : "+51" + telefono;
         String ciudadPais = request.getParameter("ciudad_pais");
         String carrera = request.getParameter("carrera");
         String anioEgresoStr = request.getParameter("anio_egreso");

@@ -20,7 +20,7 @@
 <head>
     <meta charset="UTF-8">
     <title>Mis Eventos - ConectaEgresados</title>
-    <link rel="stylesheet" href="css/style.css">
+    <%@ include file="includes/bootstrap-head.jspf" %>
     
     <style>
         .evento-card { border-left: 4px solid #2dd4bf; }

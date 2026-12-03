@@ -20,7 +20,7 @@
 <head>
     <meta charset="UTF-8">
     <title>Ofertas Laborales - ConectaEgresados</title>
-    <link rel="stylesheet" href="css/style.css">
+    <%@ include file="includes/bootstrap-head.jspf" %>
     
     <style>
         .oferta-card { border-left: 4px solid #f59e0b; }
