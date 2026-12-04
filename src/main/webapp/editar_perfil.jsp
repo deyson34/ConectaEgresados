@@ -12,6 +12,44 @@
     if (telefonoNacional != null && telefonoNacional.startsWith("+51")) {
         telefonoNacional = telefonoNacional.substring(3);
     }
+    String[] carrerasDisponibles = {
+        "Administración de Empresas", "Arquitectura", "Biología", "Ciencias de la Computación",
+        "Ciencias de la Comunicación", "Contabilidad", "Derecho", "Diseño Gráfico", "Economía",
+        "Educación", "Enfermería", "Ingeniería Ambiental", "Ingeniería Civil",
+        "Ingeniería de Sistemas", "Ingeniería Industrial", "Ingeniería Mecánica",
+        "Ingeniería Electrónica", "Ingeniería de Software", "Marketing", "Medicina Humana",
+        "Negocios Internacionales", "Psicología", "Química", "Turismo y Hotelería"
+    };
+    String carreraActual = "";
+    String errorCargaCarrera = null;
+    try (java.sql.Connection conn = com.conectaegresados.dao.DatabaseConnection.getConnection();
+         java.sql.PreparedStatement pstmt = conn.prepareStatement(
+                 "SELECT carrera FROM perfil_egresado WHERE id_usuario = ?")) {
+        pstmt.setInt(1, usuario.getIdUsuario());
+        try (java.sql.ResultSet rs = pstmt.executeQuery()) {
+            if (rs.next() && rs.getString("carrera") != null) {
+                carreraActual = rs.getString("carrera");
+            }
+        }
+    } catch (Exception e) {
+        application.log("No se pudo cargar la carrera del perfil.", e);
+        errorCargaCarrera = "No se pudo cargar la carrera guardada.";
+    }
+    boolean carreraCatalogada = false;
+    for (String carrera : carrerasDisponibles) {
+        if (carrera.equals(carreraActual)) {
+            carreraCatalogada = true;
+            break;
+        }
+    }
+    String carreraPersonalizada = carreraCatalogada ? "" : carreraActual;
+%>
+<%!
+    private String escaparAtributoHtml(String valor) {
+        if (valor == null) return "";
+        return valor.replace("&", "&amp;").replace("\"", "&quot;")
+                .replace("<", "&lt;").replace(">", "&gt;").replace("'", "&#39;");
+    }
 %>
 <!DOCTYPE html>
 <html>
@@ -45,6 +83,7 @@
         .phone-input { display: flex; align-items: stretch; }
         .phone-country-code { display: flex; align-items: center; padding: 0 14px; border: 1px solid rgba(255,255,255,0.15); border-right: 0; border-radius: 6px 0 0 6px; background: rgba(255,255,255,0.08); color: #cbd5e1; }
         .phone-input input { min-width: 0; flex: 1; width: auto; border-radius: 0 6px 6px 0; }
+        #carrera option { color: #1f2937; background-color: #ffffff; }
     </style>
 </head>
 <body class="body">
@@ -93,7 +132,20 @@
                 </div>
                 <div class="form-group">
                     <label style="color:#cbd5e1;">🎓 Carrera:</label>
-                    <input type="text" name="carrera" placeholder="Ej: Ingeniería de Sistemas" style="background:rgba(255,255,255,0.08); border-color:rgba(255,255,255,0.15); color:#fff;">
+                    <select id="carrera" name="carrera" style="background:rgba(255,255,255,0.08); border-color:rgba(255,255,255,0.15); color:#fff;">
+                        <option value="">Selecciona tu carrera</option>
+                        <% for (String carrera : carrerasDisponibles) { %>
+                            <option value="<%= carrera %>" <%= carrera.equals(carreraActual) ? "selected" : "" %>><%= carrera %></option>
+                        <% } %>
+                        <option value="Otra" <%= carreraCatalogada || carreraActual.isEmpty() ? "" : "selected" %>>Otra (especificar)</option>
+                    </select>
+                    <input type="text" id="carrera_personalizada" name="carrera_personalizada"
+                           value="<%= escaparAtributoHtml(carreraPersonalizada) %>"
+                           placeholder="Escribe tu carrera" <%= carreraCatalogada || carreraActual.isEmpty() ? "hidden" : "required" %>
+                           style="margin-top:10px; background:rgba(255,255,255,0.08); border-color:rgba(255,255,255,0.15); color:#fff;">
+                    <% if (errorCargaCarrera != null) { %>
+                        <small style="color:#fca5a5;"><%= errorCargaCarrera %></small>
+                    <% } %>
                 </div>
                 <div class="form-group">
                     <label style="color:#cbd5e1;">📅 Año de egreso:</label>
@@ -293,6 +345,21 @@ function openTab(evt, tabName) {
     document.getElementById(tabName).className += " active";
     evt.currentTarget.className += " active";
 }
+
+const carreraSelect = document.getElementById("carrera");
+const carreraPersonalizadaInput = document.getElementById("carrera_personalizada");
+
+function actualizarCampoCarrera() {
+    const esOtraCarrera = carreraSelect.value === "Otra";
+    carreraPersonalizadaInput.hidden = !esOtraCarrera;
+    carreraPersonalizadaInput.required = esOtraCarrera;
+    if (!esOtraCarrera) {
+        carreraPersonalizadaInput.value = "";
+    }
+}
+
+carreraSelect.addEventListener("change", actualizarCampoCarrera);
+actualizarCampoCarrera();
 </script>
 </body>
 </html>

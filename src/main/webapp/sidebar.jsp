@@ -41,6 +41,7 @@
             <a href="eventos.jsp" class="nav-link <%= paginaActual.contains("evento") ? "active" : "" %>">Eventos</a>
             <a href="mis_eventos.jsp" class="nav-link <%= paginaActual.contains("mis_eventos") ? "active" : "" %>">Mis Eventos</a>
             <a href="foro.jsp" class="nav-link <%= paginaActual.contains("foro") || paginaActual.contains("hilo") || paginaActual.contains("publicacion") ? "active" : "" %>">Foro</a>
+            <a href="api-docs.html" class="nav-link <%= paginaActual.contains("api-docs") ? "active" : "" %>">Probar API</a>
 
             <% if (esAdmin) { %>
                 <div class="section-title">Admin</div>

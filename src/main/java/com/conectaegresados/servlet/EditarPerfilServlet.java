@@ -41,7 +41,16 @@ public class EditarPerfilServlet extends HttpServlet {
         }
         telefono = telefono == null || telefono.isEmpty() ? null : "+51" + telefono;
         String ciudadPais = request.getParameter("ciudad_pais");
-        String carrera = request.getParameter("carrera");
+        String carreraSeleccionada = request.getParameter("carrera");
+        String carrera = "Otra".equals(carreraSeleccionada)
+                ? request.getParameter("carrera_personalizada")
+                : carreraSeleccionada;
+        carrera = carrera != null ? carrera.trim() : null;
+        if ("Otra".equals(carreraSeleccionada) && (carrera == null || carrera.isEmpty())) {
+            session.setAttribute("mensaje", "❌ Escribe tu carrera para usar la opción Otra");
+            response.sendRedirect("editar_perfil.jsp");
+            return;
+        }
         String anioEgresoStr = request.getParameter("anio_egreso");
         String linkedin = request.getParameter("linkedin");
         String biografia = request.getParameter("biografia");

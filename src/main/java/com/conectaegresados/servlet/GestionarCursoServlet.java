@@ -28,7 +28,7 @@ public class GestionarCursoServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
-        procesarAccion(request, response);
+        response.sendRedirect("admin_cursos.jsp");
     }
 
     private void procesarAccion(HttpServletRequest request, HttpServletResponse response)

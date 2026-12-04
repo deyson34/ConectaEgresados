@@ -158,9 +158,12 @@
                             <%= estado != null ? estado : "activo" %>
                         </td>
                         <td>
-                            <a href="gestionar_curso?accion=eliminar&id=<%= id %>" 
-                               class="btn-eliminar" 
-                               onclick="return confirm('¿Seguro que quieres eliminar este curso?')">Eliminar</a>
+                            <form action="gestionar_curso" method="POST"
+                                  onsubmit="return confirm('¿Seguro que quieres eliminar este curso?')">
+                                <input type="hidden" name="accion" value="eliminar">
+                                <input type="hidden" name="id" value="<%= id %>">
+                                <button type="submit" class="btn-eliminar">Eliminar</button>
+                            </form>
                         </td>
                     </tr>
                 <%
