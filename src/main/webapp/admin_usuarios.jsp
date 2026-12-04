@@ -38,6 +38,7 @@
         .badge.egresado { background: #c6f6d5; color: #22543d; }
         .badge.inactivo { background: #fed7d7; color: #9b2c2c; }
         .btn-volver { display: inline-block; margin-bottom: 20px; color: #718096; text-decoration: none; }
+        .btn-detalle { background: #4c51bf; color: white; }
     </style>
 </head>
 <body style="background:#f7fafc;">
@@ -89,6 +90,9 @@
                 </td>
                 <td>
                     <% if (idU != usuario.getIdUsuario()) { %>
+                        <% if (rol == 2) { %>
+                            <a href="admin_usuario_detalle.jsp?id=<%= idU %>" class="btn-accion btn-detalle">Ver perfil</a>
+                        <% } %>
                         <% if (activo) { %>
                             <a href="gestionar_usuario?accion=desactivar&id=<%= idU %>" class="btn-accion btn-desactivar">Desactivar</a>
                         <% } else { %>

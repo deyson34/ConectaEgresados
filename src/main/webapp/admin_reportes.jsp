@@ -99,7 +99,7 @@
         application.log("No se pudo cargar la estadística de situación de egresados.", e);
         errorSituacionEgresados = true;
     }
-    
+
     // Función para calcular porcentaje de barra
     int maxValor = Math.max(Math.max(totalEgresados, totalInscripciones), Math.max(totalPostulaciones, totalAsistencias));
     if (maxValor == 0) maxValor = 1;
@@ -272,7 +272,7 @@
                 </div>
             <% } %>
         </div>
-        
+
         <!-- Tabla: Últimos usuarios registrados -->
         <div class="report-card">
             <h3>👥 Últimos Egresados Registrados</h3>

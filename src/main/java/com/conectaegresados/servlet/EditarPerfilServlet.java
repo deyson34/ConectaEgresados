@@ -64,10 +64,7 @@ public class EditarPerfilServlet extends HttpServlet {
             response.sendRedirect("editar_perfil.jsp");
             return;
         }
-        
         try (Connection conn = DatabaseConnection.getConnection()) {
-            
-            // 1. Actualizar datos básicos del usuario
             try (PreparedStatement pstmt = conn.prepareStatement(
                 "UPDATE usuario SET telefono = ?, ciudad_pais = ? WHERE id_usuario = ?")) {
                 pstmt.setString(1, telefono);
@@ -75,12 +72,10 @@ public class EditarPerfilServlet extends HttpServlet {
                 pstmt.setInt(3, idUsuario);
                 pstmt.executeUpdate();
             }
-            
-            // Actualizar en el objeto de sesión también
+
             usuario.setTelefono(telefono);
             usuario.setCiudadPais(ciudadPais);
-            
-            // 2. Actualizar o insertar perfil de egresado
+
             int anioEgreso = 0;
             try {
                 if (anioEgresoStr != null && !anioEgresoStr.isEmpty()) {
@@ -89,8 +84,7 @@ public class EditarPerfilServlet extends HttpServlet {
             } catch (NumberFormatException e) {
                 anioEgreso = 0;
             }
-            
-            // Verificar si ya existe perfil
+
             boolean existePerfil = false;
             try (PreparedStatement pstmt = conn.prepareStatement(
                 "SELECT id_perfil FROM perfil_egresado WHERE id_usuario = ?")) {
@@ -98,7 +92,7 @@ public class EditarPerfilServlet extends HttpServlet {
                 ResultSet rs = pstmt.executeQuery();
                 existePerfil = rs.next();
             }
-            
+
             if (existePerfil) {
                 try (PreparedStatement pstmt = conn.prepareStatement(
                     "UPDATE perfil_egresado SET carrera = ?, anio_egreso = ?, linkedin = ?, biografia = ?, " +
@@ -124,7 +118,7 @@ public class EditarPerfilServlet extends HttpServlet {
                     pstmt.executeUpdate();
                 }
             }
-            
+
             session.setAttribute("mensaje", "✅ Perfil actualizado correctamente");
             response.sendRedirect("editar_perfil.jsp");
             
