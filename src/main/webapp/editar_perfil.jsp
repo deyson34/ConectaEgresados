@@ -21,19 +21,25 @@
         "Negocios Internacionales", "Psicología", "Química", "Turismo y Hotelería"
     };
     String carreraActual = "";
-    String errorCargaCarrera = null;
+    String situacionActual = "sin_actualizar";
+    String errorCargaPerfil = null;
     try (java.sql.Connection conn = com.conectaegresados.dao.DatabaseConnection.getConnection();
          java.sql.PreparedStatement pstmt = conn.prepareStatement(
-                 "SELECT carrera FROM perfil_egresado WHERE id_usuario = ?")) {
+                 "SELECT carrera, situacion_actual FROM perfil_egresado WHERE id_usuario = ?")) {
         pstmt.setInt(1, usuario.getIdUsuario());
         try (java.sql.ResultSet rs = pstmt.executeQuery()) {
-            if (rs.next() && rs.getString("carrera") != null) {
-                carreraActual = rs.getString("carrera");
+            if (rs.next()) {
+                if (rs.getString("carrera") != null) {
+                    carreraActual = rs.getString("carrera");
+                }
+                if (rs.getString("situacion_actual") != null) {
+                    situacionActual = rs.getString("situacion_actual");
+                }
             }
         }
     } catch (Exception e) {
-        application.log("No se pudo cargar la carrera del perfil.", e);
-        errorCargaCarrera = "No se pudo cargar la carrera guardada.";
+        application.log("No se pudieron cargar los datos del perfil.", e);
+        errorCargaPerfil = "No se pudieron cargar los datos guardados del perfil.";
     }
     boolean carreraCatalogada = false;
     for (String carrera : carrerasDisponibles) {
@@ -83,7 +89,7 @@
         .phone-input { display: flex; align-items: stretch; }
         .phone-country-code { display: flex; align-items: center; padding: 0 14px; border: 1px solid rgba(255,255,255,0.15); border-right: 0; border-radius: 6px 0 0 6px; background: rgba(255,255,255,0.08); color: #cbd5e1; }
         .phone-input input { min-width: 0; flex: 1; width: auto; border-radius: 0 6px 6px 0; }
-        #carrera option { color: #1f2937; background-color: #ffffff; }
+        #carrera option, #situacion_actual option { color: #1f2937; background-color: #ffffff; }
     </style>
 </head>
 <body class="body">
@@ -143,9 +149,21 @@
                            value="<%= escaparAtributoHtml(carreraPersonalizada) %>"
                            placeholder="Escribe tu carrera" <%= carreraCatalogada || carreraActual.isEmpty() ? "hidden" : "required" %>
                            style="margin-top:10px; background:rgba(255,255,255,0.08); border-color:rgba(255,255,255,0.15); color:#fff;">
-                    <% if (errorCargaCarrera != null) { %>
-                        <small style="color:#fca5a5;"><%= errorCargaCarrera %></small>
+                    <% if (errorCargaPerfil != null) { %>
+                        <small style="color:#fca5a5;"><%= errorCargaPerfil %></small>
                     <% } %>
+                </div>
+                <div class="form-group">
+                    <label for="situacion_actual" style="color:#cbd5e1;">📌 Situación actual:</label>
+                    <select id="situacion_actual" name="situacion_actual" required
+                            style="background:rgba(255,255,255,0.08); border-color:rgba(255,255,255,0.15); color:#fff;">
+                        <option value="sin_actualizar" <%= "sin_actualizar".equals(situacionActual) ? "selected" : "" %>>Aún no actualizo mi situación</option>
+                        <option value="trabaja" <%= "trabaja".equals(situacionActual) ? "selected" : "" %>>Trabajo actualmente</option>
+                        <option value="estudia" <%= "estudia".equals(situacionActual) ? "selected" : "" %>>Estudio o llevo cursos de capacitación</option>
+                        <option value="practicas" <%= "practicas".equals(situacionActual) ? "selected" : "" %>>Realizo prácticas o pasantía</option>
+                        <option value="sin_trabajo" <%= "sin_trabajo".equals(situacionActual) ? "selected" : "" %>>No trabajo ni realizo prácticas/pasantías</option>
+                    </select>
+                    <small style="color:#94a3b8;">Elige una situación principal y actualízala cuando cambie.</small>
                 </div>
                 <div class="form-group">
                     <label style="color:#cbd5e1;">📅 Año de egreso:</label>

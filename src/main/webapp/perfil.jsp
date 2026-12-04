@@ -21,9 +21,10 @@
     int anioEgreso = 0;
     String linkedin = "";
     String biografia = "";
+    String situacionActual = "sin_actualizar";
     
     try (PreparedStatement pstmt = conn.prepareStatement(
-            "SELECT carrera, anio_egreso, linkedin, biografia FROM perfil_egresado WHERE id_usuario = ?")) {
+            "SELECT carrera, anio_egreso, linkedin, biografia, situacion_actual FROM perfil_egresado WHERE id_usuario = ?")) {
         pstmt.setInt(1, idUsuario);
         ResultSet rs = pstmt.executeQuery();
         if (rs.next()) {
@@ -31,9 +32,19 @@
             anioEgreso = rs.getInt("anio_egreso");
             linkedin = rs.getString("linkedin") != null ? rs.getString("linkedin") : "";
             biografia = rs.getString("biografia") != null ? rs.getString("biografia") : "Sin biografía";
+            situacionActual = rs.getString("situacion_actual") != null
+                    ? rs.getString("situacion_actual") : "sin_actualizar";
         }
     } catch (Exception e) {
         carrera = "Error al cargar";
+    }
+    String situacionTexto;
+    switch (situacionActual) {
+        case "trabaja": situacionTexto = "Trabaja actualmente"; break;
+        case "estudia": situacionTexto = "Estudia o lleva cursos de capacitación"; break;
+        case "practicas": situacionTexto = "Realiza prácticas o pasantía"; break;
+        case "sin_trabajo": situacionTexto = "No trabaja ni realiza prácticas/pasantías"; break;
+        default: situacionTexto = "Sin actualizar"; break;
     }
 %>
 <!DOCTYPE html>
@@ -85,6 +96,7 @@
             <h2 class="perfil-seccion-titulo">🎓 Información de Egresado</h2>
             <div class="perfil-info-row"><div class="perfil-info-label">Carrera:</div><div class="perfil-info-value"><%= carrera %></div></div>
             <div class="perfil-info-row"><div class="perfil-info-label">Año de egreso:</div><div class="perfil-info-value"><%= anioEgreso > 0 ? anioEgreso : "No especificado" %></div></div>
+            <div class="perfil-info-row"><div class="perfil-info-label">Situación actual:</div><div class="perfil-info-value"><%= situacionTexto %></div></div>
             <div class="perfil-info-row"><div class="perfil-info-label">LinkedIn:</div><div class="perfil-info-value"><%= !linkedin.isEmpty() ? "<a href='" + linkedin + "' target='_blank' style='color:#6ee7b7;'>" + linkedin + "</a>" : "No especificado" %></div></div>
             <div class="perfil-info-row"><div class="perfil-info-label">Biografía:</div><div class="perfil-info-value" style="line-height:1.6;"><%= biografia %></div></div>
         </div>

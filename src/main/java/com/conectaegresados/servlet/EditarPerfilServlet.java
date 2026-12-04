@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
+import java.util.Set;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -19,6 +20,9 @@ import jakarta.servlet.http.HttpSession;
 
 @WebServlet("/editar_perfil")
 public class EditarPerfilServlet extends HttpServlet {
+
+    private static final Set<String> SITUACIONES_EGRESADO = Set.of(
+            "trabaja", "estudia", "practicas", "sin_trabajo", "sin_actualizar");
 
     protected void doPost(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
@@ -54,6 +58,12 @@ public class EditarPerfilServlet extends HttpServlet {
         String anioEgresoStr = request.getParameter("anio_egreso");
         String linkedin = request.getParameter("linkedin");
         String biografia = request.getParameter("biografia");
+        String situacionActual = request.getParameter("situacion_actual");
+        if (situacionActual == null || !SITUACIONES_EGRESADO.contains(situacionActual)) {
+            session.setAttribute("mensaje", "❌ Selecciona una situación actual válida");
+            response.sendRedirect("editar_perfil.jsp");
+            return;
+        }
         
         try (Connection conn = DatabaseConnection.getConnection()) {
             
@@ -91,32 +101,37 @@ public class EditarPerfilServlet extends HttpServlet {
             
             if (existePerfil) {
                 try (PreparedStatement pstmt = conn.prepareStatement(
-                    "UPDATE perfil_egresado SET carrera = ?, anio_egreso = ?, linkedin = ?, biografia = ? WHERE id_usuario = ?")) {
+                    "UPDATE perfil_egresado SET carrera = ?, anio_egreso = ?, linkedin = ?, biografia = ?, " +
+                    "situacion_actual = ? WHERE id_usuario = ?")) {
                     pstmt.setString(1, carrera);
                     if (anioEgreso > 0) pstmt.setInt(2, anioEgreso); else pstmt.setNull(2, java.sql.Types.INTEGER);
                     pstmt.setString(3, linkedin);
                     pstmt.setString(4, biografia);
-                    pstmt.setInt(5, idUsuario);
+                    pstmt.setString(5, situacionActual);
+                    pstmt.setInt(6, idUsuario);
                     pstmt.executeUpdate();
                 }
             } else {
                 try (PreparedStatement pstmt = conn.prepareStatement(
-                    "INSERT INTO perfil_egresado (id_usuario, carrera, anio_egreso, linkedin, biografia) VALUES (?, ?, ?, ?, ?)")) {
+                    "INSERT INTO perfil_egresado (id_usuario, carrera, anio_egreso, linkedin, biografia, situacion_actual) " +
+                    "VALUES (?, ?, ?, ?, ?, ?)")) {
                     pstmt.setInt(1, idUsuario);
                     pstmt.setString(2, carrera);
                     if (anioEgreso > 0) pstmt.setInt(3, anioEgreso); else pstmt.setNull(3, java.sql.Types.INTEGER);
                     pstmt.setString(4, linkedin);
                     pstmt.setString(5, biografia);
+                    pstmt.setString(6, situacionActual);
                     pstmt.executeUpdate();
                 }
             }
             
-            request.setAttribute("exito", "✅ ¡Perfil actualizado correctamente!");
-            request.getRequestDispatcher("editar_perfil.jsp").forward(request, response);
+            session.setAttribute("mensaje", "✅ Perfil actualizado correctamente");
+            response.sendRedirect("editar_perfil.jsp");
             
         } catch (Exception e) {
-            request.setAttribute("error", "❌ Error al actualizar: " + e.getMessage());
-            request.getRequestDispatcher("editar_perfil.jsp").forward(request, response);
+            getServletContext().log("No se pudo actualizar el perfil del egresado.", e);
+            session.setAttribute("mensaje", "❌ No se pudo actualizar el perfil. Inténtalo nuevamente.");
+            response.sendRedirect("editar_perfil.jsp");
         }
     }
 

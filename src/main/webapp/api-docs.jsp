@@ -1,3 +1,16 @@
+<%@page contentType="text/html" pageEncoding="UTF-8"%>
+<%@page import="com.conectaegresados.model.Usuario"%>
+<%
+    Usuario usuario = (Usuario) session.getAttribute("usuarioLogueado");
+    if (usuario == null) {
+        response.sendRedirect("login.jsp");
+        return;
+    }
+    if (usuario.getIdRol() != 1) {
+        response.sendRedirect("dashboard.jsp");
+        return;
+    }
+%>
 <!DOCTYPE html>
 <html lang="es">
 <head>

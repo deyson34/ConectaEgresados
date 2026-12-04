@@ -41,10 +41,10 @@
             <a href="eventos.jsp" class="nav-link <%= paginaActual.contains("evento") ? "active" : "" %>">Eventos</a>
             <a href="mis_eventos.jsp" class="nav-link <%= paginaActual.contains("mis_eventos") ? "active" : "" %>">Mis Eventos</a>
             <a href="foro.jsp" class="nav-link <%= paginaActual.contains("foro") || paginaActual.contains("hilo") || paginaActual.contains("publicacion") ? "active" : "" %>">Foro</a>
-            <a href="api-docs.html" class="nav-link <%= paginaActual.contains("api-docs") ? "active" : "" %>">Probar API</a>
 
             <% if (esAdmin) { %>
                 <div class="section-title">Admin</div>
+                <a href="api-docs.jsp" class="nav-link admin-only <%= paginaActual.contains("api-docs") ? "active" : "" %>">Probar API</a>
                 <a href="admin_usuarios.jsp" class="nav-link admin-only <%= paginaActual.contains("admin_usuarios") ? "active" : "" %>">Usuarios</a>
                 <a href="admin_cursos.jsp" class="nav-link admin-only <%= paginaActual.contains("admin_cursos") ? "active" : "" %>">Cursos</a>
                 <a href="admin_ofertas.jsp" class="nav-link admin-only <%= paginaActual.contains("admin_ofertas") ? "active" : "" %>">Ofertas</a>
